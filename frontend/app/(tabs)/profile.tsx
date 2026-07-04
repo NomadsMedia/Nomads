@@ -34,7 +34,7 @@ export default function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.headerTitle}>Profile</Text>
+        <Text style={styles.headerTitle}>🇪🇷 Profile</Text>
 
         <View style={styles.card}>
           <View style={styles.logoWrap}>
@@ -45,7 +45,7 @@ export default function ProfileScreen() {
             )}
           </View>
           <Text testID="profile-name" style={styles.name}>
-            {user?.name || "Nomads user"}
+            {user?.name || "EriNomadsChat user"}
           </Text>
           <Text style={styles.email}>{user?.email}</Text>
           <View style={styles.providerBadge}>

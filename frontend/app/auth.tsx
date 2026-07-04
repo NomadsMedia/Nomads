@@ -112,7 +112,9 @@ export default function AuthScreen() {
           <View style={styles.logoWrap}>
             <Image source={logo} style={styles.logo} contentFit="cover" />
           </View>
-          <Text style={styles.brand}>Nomads</Text>
+          <Text style={styles.brand} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={styles.brandFlag}>🇪🇷 </Text>EriNomadsChat
+          </Text>
           <Text style={styles.subtitle}>
             {mode === "login" ? "Welcome back — call the world." : "Create your account to start calling."}
           </Text>
@@ -236,12 +238,14 @@ const styles = StyleSheet.create({
   logo: { width: "100%", height: "100%" },
   brand: {
     textAlign: "center",
-    fontSize: font.display,
+    fontSize: 30,
     fontWeight: "800",
     color: colors.onSurface,
     marginTop: spacing.lg,
     letterSpacing: 0.5,
+    paddingHorizontal: spacing.lg,
   },
+  brandFlag: { fontSize: 26 },
   subtitle: {
     textAlign: "center",
     fontSize: font.lg,

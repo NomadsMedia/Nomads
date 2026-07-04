@@ -369,7 +369,7 @@ async def create_checkout(body: CheckoutBody, user: dict = Depends(get_current_u
             line_items=[{
                 "price_data": {
                     "currency": "usd",
-                    "product_data": {"name": f"Nomads {pkg['label']} — ${credited_amount:.2f} credits"},
+                    "product_data": {"name": f"EriNomadsChat {pkg['label']} — ${credited_amount:.2f} credits"},
                     "unit_amount": int(pkg["amount"] * 100),
                 },
                 "quantity": 1,
