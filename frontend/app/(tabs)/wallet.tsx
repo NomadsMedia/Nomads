@@ -139,7 +139,7 @@ export default function WalletScreen() {
       <Text style={styles.sectionTitle}>Add credits</Text>
       <View style={styles.methodsRow} testID="payment-methods">
         <Ionicons name="card" size={18} color={colors.onSurfaceSecondary} />
-        <Text style={styles.methodsText}>Card · Mastercard · iDEAL · PayPal</Text>
+        <Text style={styles.methodsText}>Card · Mastercard · Google Pay · iDEAL · PayPal</Text>
       </View>
       <View style={styles.pkgGrid}>
         {packages.map((p) => (
