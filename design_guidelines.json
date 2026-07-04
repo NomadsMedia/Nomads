@@ -1,0 +1,179 @@
+{
+  "app_name": "AeroCall",
+  "personality": "1 iOS-Native Clean",
+  "personality_one_liner": "A highly readable, hyper-sleek native iOS-inspired communication experience driven by crisp typography and botanical green accents, avoiding the generic telecommunications blue.",
+  "color": {
+    "surface": "#FFFFFF",
+    "onSurface": "#1C1C1E",
+    "surfaceSecondary": "#F2F2F7",
+    "onSurfaceSecondary": "#3A3A3C",
+    "surfaceTertiary": "#E5E5EA",
+    "onSurfaceTertiary": "#8E8E93",
+    "surfaceInverse": "#1C1C1E",
+    "onSurfaceInverse": "#FFFFFF",
+    "brand": "#0A5239",
+    "brandPrimary": "#0E6B4A",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#D8E6DF",
+    "onBrandSecondary": "#0A5239",
+    "brandTertiary": "#EDF3F0",
+    "onBrandTertiary": "#0E6B4A",
+    "success": "#34C759",
+    "onSuccess": "#FFFFFF",
+    "warning": "#FF9F0A",
+    "onWarning": "#FFFFFF",
+    "error": "#D94E4E",
+    "onError": "#FFFFFF",
+    "info": "#0E6B4A",
+    "onInfo": "#FFFFFF",
+    "border": "#E5E5EA",
+    "borderStrong": "#D1D1D6",
+    "divider": "#E5E5EA"
+  },
+  "typography": {
+    "displayFontFamily": "Plus Jakarta Sans",
+    "textFontFamily": "Plus Jakarta Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous iOS native rhythms. Safe areas respected at roots. No cramped touch targets (minimum 44x44pt).",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": "1",
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": "true",
+    "do's": [
+      "Bottom tab bar",
+      "In-Call screen controls over the atmospheric background",
+      "Sticky headers above scrolling lists like Contacts/Rates"
+    ],
+    "dont's": [
+      "Dialer keys themselves (keep them solid for contrast)",
+      "List rows",
+      "Form inputs"
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Auth",
+      "purpose": "Minimalist entry focusing on clean auth options.",
+      "states": {
+        "loading": "Centered spinner",
+        "empty": "N/A",
+        "error": "Standard error toast"
+      },
+      "layout": "Screen content centered vertically. Large Plus Jakarta Sans greeting. Email/Password fields with labels above (surfaceTertiary background). Sticky bottom area for 'Continue with Google' button featuring the real Google logo."
+    },
+    {
+      "name": "Dialer",
+      "purpose": "The core keypad for dialing international numbers.",
+      "states": {
+        "loading": "N/A",
+        "empty": "N/A",
+        "error": "N/A"
+      },
+      "layout": "Large number display at the top (use a mono font styling like Space Grotesk if possible, or bold Plus Jakarta). Keypad fills the bottom 60% of the screen. Keys are oversized circles (min 72x72pt) with surfaceSecondary background. Underneath the primary numbers, smaller letters in surfaceTertiary color. Floating brandPrimary 'Call' button at the bottom center."
+    },
+    {
+      "name": "Contacts",
+      "purpose": "Clean, highly scannable list of synced contacts.",
+      "states": {
+        "loading": "Skeleton rows",
+        "empty": "Branded illustration prompting sync.",
+        "error": "Error message with retry."
+      },
+      "layout": "Sticky glass header with a search bar. List rows with real avatar images (or initials if none) and contact names. 1px divider between rows."
+    },
+    {
+      "name": "Recents",
+      "purpose": "Call history timeline.",
+      "states": {
+        "loading": "Skeleton rows",
+        "empty": "Clean abstract illustration and 'No recent calls' message.",
+        "error": "Error message with retry."
+      },
+      "layout": "List layout similar to Contacts. Differentiate missed calls by rendering the name and icon in the `error` color (Terracotta). Provide a small info icon on the right to view call details."
+    },
+    {
+      "name": "Wallet & Rates",
+      "purpose": "Manage credits and view per-minute country rates.",
+      "states": {
+        "loading": "Skeleton layout",
+        "empty": "N/A",
+        "error": "Error fetching rates/balance."
+      },
+      "layout": "Top section: A featured Wallet card (brandPrimary gradient) showing current balance and an 'Add Credits' primary button. Bottom section: A searchable list of countries with their flags (emoji or icons) and the per-minute rate aligned to the right. Use a sticky header for the country search bar."
+    },
+    {
+      "name": "In-Call",
+      "purpose": "Active call screen with duration and controls.",
+      "states": {
+        "loading": "Connecting state (pulse animation)",
+        "empty": "N/A",
+        "error": "Call failed message"
+      },
+      "layout": "Full screen overlay overriding tabs. Uses the dark atmospheric abstract background image with a heavy gradient scrim. Caller name and active timer at the top. Middle is empty. Bottom has a glassmorphic control pad: circular toggles for Mute, Keypad, Speaker, and a large central red 'End Call' button."
+    }
+  ],
+  "images": {
+    "google_logo": {
+      "url": "https://images.unsplash.com/photo-1662947190722-5d272f82a526?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHwxfHxHb29nbGUlMjBsb2dvJTIwUE5HfGVufDB8fHx8MTc4MjQ1NzU2Nnww&ixlib=rb-4.1.0&q=85",
+      "alt": "Google Logo"
+    },
+    "contact_avatar_1": {
+      "url": "https://images.pexels.com/photos/10816007/pexels-photo-10816007.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Male professional avatar"
+    },
+    "contact_avatar_2": {
+      "url": "https://images.pexels.com/photos/29852895/pexels-photo-29852895.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Female professional avatar"
+    },
+    "in_call_background": {
+      "url": "https://images.unsplash.com/photo-1649861742672-20152f77c1f5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMHNhZ2UlMjBncmVlbiUyMGRhcmslMjBhdG1vc3BoZXJpYyUyMGdyYWRpZW50JTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3ODMwOTUwNzV8MA&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1649861742672-20152f77c1f5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMHNhZ2UlMjBncmVlbiUyMGRhcmslMjBhdG1vc3BoZXJpYyUyMGdyYWRpZW50JTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3ODMwOTUwNzV8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Dark sage green atmospheric blur"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color palette avoiding any pure telecom blues or indigos. Use the provided Deep Emerald/Sage green for primary accents.",
+    "Implement the 'iOS-Native Clean' personality: rely heavily on native-feeling spacing, large touch targets (especially the 72x72pt keys for the Dialer), and subtle shadow elevations.",
+    "Use Phosphor icons consistently (either all Outline or all Filled per screen context).",
+    "For the Google Auth button, use the provided google_logo image, do not use an icon replacement.",
+    "For the Wallet screen, render a beautiful gradient card for the balance using brandPrimary.",
+    "On the In-Call screen, layer the `in_call_background` with an expo-linear-gradient scrim to ensure white text is extremely readable. Render control buttons over glassmorphic (expo-blur) circles.",
+    "Ensure the keypad utilizes the full lower half of the screen with circular buttons, matching standard native phone dialers to reduce cognitive load.",
+    "Never use emojis in the system UI (unless specifically for country flags in the Rates list, which is a permissible data representation, but custom flag SVGs/icons are preferred if possible)."
+  ]
+}
