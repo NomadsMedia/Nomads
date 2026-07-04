@@ -43,7 +43,7 @@ export default function DialerScreen() {
     try {
       const data = await apiFetch<{ countries: Country[] }>("/rates");
       setCountries(data.countries);
-      setCountry(data.countries.find((c) => c.code === "US") || data.countries[0]);
+      setCountry(data.countries.find((c) => c.code === "ER") || data.countries[0]);
     } catch {}
   }, []);
 

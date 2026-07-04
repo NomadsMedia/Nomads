@@ -69,6 +69,7 @@ COUNTRIES = [
     {"code": "RU", "name": "Russia", "flag": "🇷🇺", "dial_code": "+7", "rate": 0.09},
     {"code": "ZA", "name": "South Africa", "flag": "🇿🇦", "dial_code": "+27", "rate": 0.11},
     {"code": "NG", "name": "Nigeria", "flag": "🇳🇬", "dial_code": "+234", "rate": 0.14},
+    {"code": "ER", "name": "Eritrea", "flag": "🇪🇷", "dial_code": "+291", "rate": 0.12},
     {"code": "ET", "name": "Ethiopia", "flag": "🇪🇹", "dial_code": "+251", "rate": 0.15},
     {"code": "EG", "name": "Egypt", "flag": "🇪🇬", "dial_code": "+20", "rate": 0.16},
     {"code": "AE", "name": "United Arab Emirates", "flag": "🇦🇪", "dial_code": "+971", "rate": 0.19},

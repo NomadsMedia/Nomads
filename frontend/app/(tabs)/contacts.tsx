@@ -58,7 +58,7 @@ export default function ContactsScreen() {
       ]);
       setContacts(c.contacts);
       setCountries(r.countries);
-      if (!country) setCountry(r.countries.find((x) => x.code === "US") || r.countries[0]);
+      if (!country) setCountry(r.countries.find((x) => x.code === "ER") || r.countries[0]);
     } catch {
     } finally {
       setLoading(false);
