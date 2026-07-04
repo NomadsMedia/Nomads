@@ -461,17 +461,19 @@ async def create_checkout(body: CheckoutBody, user: dict = Depends(get_current_u
         raise HTTPException(status_code=400, detail="Invalid package")
     credited_amount = round(pkg["amount"] + pkg["bonus"], 2)
     origin = body.origin_url.rstrip("/")
-    try:
-        session = stripe.checkout.Session.create(
+
+    def build_session(methods):
+        return stripe.checkout.Session.create(
             mode="payment",
             line_items=[{
                 "price_data": {
-                    "currency": "usd",
-                    "product_data": {"name": f"EriNomadsChat {pkg['label']} — ${credited_amount:.2f} credits"},
+                    "currency": "eur",
+                    "product_data": {"name": f"EriNomadsChat {pkg['label']} — €{credited_amount:.2f} credits"},
                     "unit_amount": int(pkg["amount"] * 100),
                 },
                 "quantity": 1,
             }],
+            payment_method_types=methods,
             success_url=f"{origin}/wallet?session_id={{CHECKOUT_SESSION_ID}}",
             cancel_url=f"{origin}/wallet",
             metadata={
@@ -480,8 +482,15 @@ async def create_checkout(body: CheckoutBody, user: dict = Depends(get_current_u
                 "credited_amount": str(credited_amount),
             },
         )
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+
+    try:
+        session = build_session(["card", "ideal", "paypal"])
+    except Exception:
+        # iDEAL / PayPal may not be activated on the Stripe account yet — fall back to cards.
+        try:
+            session = build_session(["card"])
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
     await db.payments.insert_one({
         "session_id": session.id,
         "user_id": user["user_id"],

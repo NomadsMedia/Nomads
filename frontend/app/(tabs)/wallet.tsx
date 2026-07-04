@@ -137,6 +137,10 @@ export default function WalletScreen() {
       )}
 
       <Text style={styles.sectionTitle}>Add credits</Text>
+      <View style={styles.methodsRow} testID="payment-methods">
+        <Ionicons name="card" size={18} color={colors.onSurfaceSecondary} />
+        <Text style={styles.methodsText}>Card · Mastercard · iDEAL · PayPal</Text>
+      </View>
       <View style={styles.pkgGrid}>
         {packages.map((p) => (
           <Pressable
@@ -154,7 +158,7 @@ export default function WalletScreen() {
                 <Text style={styles.pkgLabel}>{p.label}</Text>
                 {p.bonus > 0 && <Text style={styles.pkgBonus}>+${p.bonus.toFixed(2)} bonus</Text>}
                 <View style={styles.pkgPrice}>
-                  <Text style={styles.pkgPriceText}>Pay ${p.amount.toFixed(2)}</Text>
+                  <Text style={styles.pkgPriceText}>Pay €{p.amount.toFixed(2)}</Text>
                 </View>
               </>
             )}
@@ -226,6 +230,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     marginBottom: spacing.md,
   },
+  methodsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    marginTop: -spacing.sm,
+    marginBottom: spacing.md,
+  },
+  methodsText: { fontSize: font.base, color: colors.onSurfaceSecondary, fontWeight: "600" },
   pkgGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   pkgCard: {
     width: "47%",
