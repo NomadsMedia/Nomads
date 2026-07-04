@@ -8,7 +8,7 @@ import { useAuth } from "@/src/context/AuthContext";
 import { apiFetch } from "@/src/api/client";
 import { colors, spacing, radius, font, shadow } from "@/src/theme/theme";
 
-const logo = require("../../assets/images/nomads-logo.jpg");
+const logo = require("../../assets/images/eri-community.jpg");
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();

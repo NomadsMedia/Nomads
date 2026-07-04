@@ -19,7 +19,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/src/context/AuthContext";
 import { colors, spacing, radius, font, shadow } from "@/src/theme/theme";
 
-const logo = require("../assets/images/nomads-logo.jpg");
+const logo = require("../assets/images/eri-community.jpg");
 
 function extractSessionId(url: string): string | null {
   const patterns = [/session_id=([^&#]+)/, /session-id=([^&#]+)/];
