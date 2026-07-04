@@ -1,16 +1,19 @@
 {
   "expo": {
-    "name": "frontend",
+    "name": "Nomads",
     "slug": "frontend",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "frontend",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.emergent.intlphone.njlec0"
+      "bundleIdentifier": "com.emergent.intlphone.njlec0",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Use your mic to talk during calls"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +21,8 @@
         "backgroundColor": "#000000"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.emergent.intlphone.njlec0"
+      "package": "com.emergent.intlphone.njlec0",
+      "permissions": ["RECORD_AUDIO"]
     },
     "web": {
       "bundler": "metro",
