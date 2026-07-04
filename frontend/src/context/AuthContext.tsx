@@ -9,13 +9,18 @@ export type User = {
   picture: string | null;
   provider: string;
   wallet_balance: number;
+  first_call_used: boolean;
+  referral_code: string | null;
+  referral_count: number;
+  referral_earnings: number;
+  referred_by: string | null;
 };
 
 type AuthState = {
   user: User | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (name: string, email: string, password: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string, referralCode?: string) => Promise<void>;
   googleSignIn: (sessionId: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -62,11 +67,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(data.user);
   };
 
-  const signUp = async (name: string, email: string, password: string) => {
+  const signUp = async (name: string, email: string, password: string, referralCode?: string) => {
     const data = await apiFetch<{ access_token: string; user: User }>("/auth/register", {
       method: "POST",
       auth: false,
-      body: { name, email, password },
+      body: { name, email, password, referral_code: referralCode || null },
     });
     await persistToken(data.access_token);
     setUser(data.user);

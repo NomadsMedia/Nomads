@@ -6,6 +6,8 @@ import os
 import logging
 import math
 import uuid
+import random
+import string
 import jwt
 import bcrypt
 import httpx
@@ -38,6 +40,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 FREE_CREDITS = 5.00  # USD granted on signup
+REFERRER_BONUS = 2.00  # credited to the person who refers
+REFEREE_BONUS = 2.00  # credited to the new user who redeems a code
 
 # Fixed server-side credit packages (never trust client amounts)
 CREDIT_PACKAGES = {
@@ -92,6 +96,11 @@ class RegisterBody(BaseModel):
     name: str
     email: EmailStr
     password: str
+    referral_code: Optional[str] = None
+
+
+class RedeemBody(BaseModel):
+    code: str
 
 
 class LoginBody(BaseModel):
@@ -156,7 +165,44 @@ def public_user(user: dict) -> dict:
         "picture": user.get("picture"),
         "provider": user.get("provider"),
         "wallet_balance": round(user.get("wallet_balance", 0.0), 4),
+        "first_call_used": user.get("first_call_used", False),
+        "referral_code": user.get("referral_code"),
+        "referral_count": user.get("referral_count", 0),
+        "referral_earnings": round(user.get("referral_earnings", 0.0), 2),
+        "referred_by": user.get("referred_by"),
     }
+
+
+def gen_code() -> str:
+    return "".join(random.choices(string.ascii_uppercase + string.digits, k=6))
+
+
+async def unique_referral_code() -> str:
+    for _ in range(10):
+        c = gen_code()
+        if not await db.users.find_one({"referral_code": c}):
+            return c
+    return gen_code()
+
+
+async def redeem_referral(user: dict, code: str) -> float:
+    code = code.strip().upper()
+    if user.get("referred_by"):
+        raise HTTPException(status_code=400, detail="A referral code was already applied.")
+    referrer = await db.users.find_one({"referral_code": code})
+    if not referrer or referrer["user_id"] == user["user_id"]:
+        raise HTTPException(status_code=400, detail="Invalid referral code")
+    new_balance = round(user.get("wallet_balance", 0.0) + REFEREE_BONUS, 4)
+    await db.users.update_one(
+        {"user_id": user["user_id"]},
+        {"$set": {"referred_by": referrer["user_id"], "wallet_balance": new_balance}},
+    )
+    await db.users.update_one(
+        {"user_id": referrer["user_id"]},
+        {"$inc": {"wallet_balance": REFERRER_BONUS, "referral_count": 1, "referral_earnings": REFERRER_BONUS}},
+    )
+    return new_balance
+
 
 
 async def get_current_user(authorization: Optional[str] = Header(None)) -> dict:
@@ -193,9 +239,20 @@ async def register(body: RegisterBody):
         "provider": "local",
         "picture": None,
         "wallet_balance": FREE_CREDITS,
+        "first_call_used": False,
+        "referral_code": await unique_referral_code(),
+        "referred_by": None,
+        "referral_count": 0,
+        "referral_earnings": 0.0,
         "created_at": now_iso(),
     }
     await db.users.insert_one(user)
+    if body.referral_code:
+        try:
+            await redeem_referral(user, body.referral_code)
+            user = await db.users.find_one({"user_id": user["user_id"]}, {"_id": 0})
+        except HTTPException:
+            pass
     token = create_token(user["user_id"])
     return {"access_token": token, "user": public_user(user)}
 
@@ -229,6 +286,11 @@ async def google_auth(body: GoogleBody):
             "provider": "google",
             "picture": data.get("picture"),
             "wallet_balance": FREE_CREDITS,
+            "first_call_used": False,
+            "referral_code": await unique_referral_code(),
+            "referred_by": None,
+            "referral_count": 0,
+            "referral_earnings": 0.0,
             "created_at": now_iso(),
         }
         await db.users.insert_one(user)
@@ -238,7 +300,34 @@ async def google_auth(body: GoogleBody):
 
 @api_router.get("/auth/me")
 async def me(user: dict = Depends(get_current_user)):
+    if not user.get("referral_code"):
+        code = await unique_referral_code()
+        await db.users.update_one({"user_id": user["user_id"]}, {"$set": {"referral_code": code}})
+        user["referral_code"] = code
     return {"user": public_user(user)}
+
+
+@api_router.get("/referral")
+async def referral_info(user: dict = Depends(get_current_user)):
+    if not user.get("referral_code"):
+        code = await unique_referral_code()
+        await db.users.update_one({"user_id": user["user_id"]}, {"$set": {"referral_code": code}})
+        user["referral_code"] = code
+    return {
+        "code": user["referral_code"],
+        "count": user.get("referral_count", 0),
+        "earnings": round(user.get("referral_earnings", 0.0), 2),
+        "referred_by": bool(user.get("referred_by")),
+        "referrer_bonus": REFERRER_BONUS,
+        "referee_bonus": REFEREE_BONUS,
+    }
+
+
+@api_router.post("/referral/redeem")
+async def referral_redeem(body: RedeemBody, user: dict = Depends(get_current_user)):
+    new_balance = await redeem_referral(user, body.code)
+    return {"balance": round(new_balance, 4), "bonus": REFEREE_BONUS}
+
 
 
 @api_router.post("/auth/logout")
@@ -306,7 +395,7 @@ async def list_calls(user: dict = Depends(get_current_user)):
 
 @api_router.post("/calls/start")
 async def start_call(body: CallStartBody, user: dict = Depends(get_current_user)):
-    if user.get("wallet_balance", 0.0) <= 0:
+    if user.get("wallet_balance", 0.0) <= 0 and user.get("first_call_used", False):
         raise HTTPException(status_code=402, detail="Insufficient balance. Please add credits.")
     country = RATE_BY_CODE.get(body.country_code)
     rate = country["rate"] if country else 0.05
@@ -337,20 +426,28 @@ async def end_call(body: CallEndBody, user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=404, detail="Call not found")
     minutes = math.ceil(body.duration_seconds / 60) if body.duration_seconds > 0 else 0
     cost = round(minutes * call.get("rate", 0.0), 4)
+    first_free = False
+    if not user.get("first_call_used", False) and body.status == "completed" and body.duration_seconds > 0:
+        first_free = True
+        cost = 0.0
     balance = user.get("wallet_balance", 0.0)
     new_balance = round(max(0.0, balance - cost), 4)
-    await db.users.update_one({"user_id": user["user_id"]}, {"$set": {"wallet_balance": new_balance}})
+    user_update = {"wallet_balance": new_balance}
+    if first_free:
+        user_update["first_call_used"] = True
+    await db.users.update_one({"user_id": user["user_id"]}, {"$set": user_update})
     await db.calls.update_one(
         {"id": body.call_id, "user_id": user["user_id"]},
         {"$set": {
             "status": body.status,
             "duration_seconds": body.duration_seconds,
             "cost": cost,
+            "free": first_free,
             "ended_at": now_iso(),
         }},
     )
-    call.update({"status": body.status, "duration_seconds": body.duration_seconds, "cost": cost})
-    return {"call": call, "balance": new_balance, "cost": cost}
+    call.update({"status": body.status, "duration_seconds": body.duration_seconds, "cost": cost, "free": first_free})
+    return {"call": call, "balance": new_balance, "cost": cost, "first_free": first_free}
 
 
 # ---- Payments (Stripe Checkout, browser-based; supports Google Pay) ----

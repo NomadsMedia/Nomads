@@ -39,6 +39,7 @@ export default function AuthScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [referral, setReferral] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
@@ -56,7 +57,7 @@ export default function AuthScreen() {
     setBusy(true);
     try {
       if (mode === "login") await signIn(email.trim(), password);
-      else await signUp(name.trim(), email.trim(), password);
+      else await signUp(name.trim(), email.trim(), password, referral.trim() || undefined);
       router.replace("/(tabs)");
     } catch (e: any) {
       setError(e?.message || "Something went wrong.");
@@ -158,6 +159,30 @@ export default function AuthScreen() {
                 style={styles.input}
               />
             </View>
+
+            {mode === "register" && (
+              <View style={styles.field}>
+                <Text style={styles.label}>Referral code (optional)</Text>
+                <TextInput
+                  testID="auth-referral-input"
+                  value={referral}
+                  onChangeText={(t) => setReferral(t.toUpperCase())}
+                  placeholder="Enter code for $2 bonus"
+                  placeholderTextColor={colors.onSurfaceTertiary}
+                  autoCapitalize="characters"
+                  style={styles.input}
+                />
+              </View>
+            )}
+
+            {mode === "register" && (
+              <View style={styles.promo} testID="auth-promo">
+                <Ionicons name="gift" size={16} color={colors.brandPrimary} />
+                <Text style={styles.promoText}>
+                  Your first call is free — plus $5 in welcome credit.
+                </Text>
+              </View>
+            )}
 
             {error && (
               <Text testID="auth-error" style={styles.error}>
@@ -265,6 +290,16 @@ const styles = StyleSheet.create({
     color: colors.onSurface,
   },
   error: { color: colors.error, fontSize: font.base, fontWeight: "500" },
+  promo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    backgroundColor: colors.brandTertiary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+  },
+  promoText: { flex: 1, color: colors.brandPrimary, fontSize: font.base, fontWeight: "600" },
   primaryBtn: {
     backgroundColor: colors.brandPrimary,
     height: 54,

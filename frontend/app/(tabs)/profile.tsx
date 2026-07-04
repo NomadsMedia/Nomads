@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, StyleSheet, ScrollView, Modal } from "react-native";
+import { View, Text, Pressable, StyleSheet, ScrollView, Modal, TextInput, Share } from "react-native";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/src/context/AuthContext";
+import { apiFetch } from "@/src/api/client";
 import { colors, spacing, radius, font, shadow } from "@/src/theme/theme";
 
 const logo = require("../../assets/images/nomads-logo.jpg");
@@ -12,8 +13,39 @@ const logo = require("../../assets/images/nomads-logo.jpg");
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, signOut } = useAuth();
+  const { user, signOut, refreshUser } = useAuth();
   const [confirm, setConfirm] = useState(false);
+  const [redeemCode, setRedeemCode] = useState("");
+  const [redeemBusy, setRedeemBusy] = useState(false);
+  const [redeemMsg, setRedeemMsg] = useState<string | null>(null);
+
+  const shareCode = async () => {
+    if (!user?.referral_code) return;
+    try {
+      await Share.share({
+        message: `Join me on EriNomadsChat and get $2 free calling credit! Use my referral code ${user.referral_code} when you sign up. 🇪🇷`,
+      });
+    } catch {}
+  };
+
+  const redeem = async () => {
+    if (!redeemCode.trim()) return;
+    setRedeemBusy(true);
+    setRedeemMsg(null);
+    try {
+      const res = await apiFetch<{ bonus: number }>("/referral/redeem", {
+        method: "POST",
+        body: { code: redeemCode.trim() },
+      });
+      await refreshUser();
+      setRedeemMsg(`Success! $${res.bonus.toFixed(2)} added to your wallet.`);
+      setRedeemCode("");
+    } catch (e: any) {
+      setRedeemMsg(e?.message || "Could not redeem code.");
+    } finally {
+      setRedeemBusy(false);
+    }
+  };
 
   const doLogout = async () => {
     setConfirm(false);
@@ -73,6 +105,67 @@ export default function ProfileScreen() {
             <Ionicons name="add" size={18} color={colors.onBrandPrimary} />
             <Text style={styles.addBtnText}>Add credits</Text>
           </Pressable>
+        </View>
+
+        <View style={styles.referCard} testID="referral-card">
+          <View style={styles.referHead}>
+            <Ionicons name="gift" size={20} color={colors.brandPrimary} />
+            <Text style={styles.referTitle}>Refer & earn</Text>
+          </View>
+          <Text style={styles.referSub}>
+            Share your code — you both get $2 when a friend joins.
+          </Text>
+
+          <View style={styles.codeRow}>
+            <View style={styles.codeBox}>
+              <Text testID="referral-code" style={styles.codeText}>
+                {user?.referral_code || "------"}
+              </Text>
+            </View>
+            <Pressable testID="share-referral" style={styles.shareBtn} onPress={shareCode}>
+              <Ionicons name="share-social" size={18} color={colors.onBrandPrimary} />
+              <Text style={styles.shareText}>Share</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.referStats}>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{user?.referral_count ?? 0}</Text>
+              <Text style={styles.statLabel}>Invited</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>${(user?.referral_earnings ?? 0).toFixed(2)}</Text>
+              <Text style={styles.statLabel}>Earned</Text>
+            </View>
+          </View>
+
+          {!user?.referred_by && (
+            <View style={styles.redeemWrap}>
+              <TextInput
+                testID="redeem-code-input"
+                value={redeemCode}
+                onChangeText={(t) => setRedeemCode(t.toUpperCase())}
+                placeholder="Got a code? Enter it"
+                placeholderTextColor={colors.onSurfaceTertiary}
+                autoCapitalize="characters"
+                style={styles.redeemInput}
+              />
+              <Pressable
+                testID="redeem-code-button"
+                style={styles.redeemBtn}
+                onPress={redeem}
+                disabled={redeemBusy}
+              >
+                <Text style={styles.redeemBtnText}>{redeemBusy ? "…" : "Redeem"}</Text>
+              </Pressable>
+            </View>
+          )}
+          {redeemMsg && (
+            <Text testID="redeem-msg" style={styles.redeemMsg}>
+              {redeemMsg}
+            </Text>
+          )}
         </View>
 
         <View style={styles.menu}>
@@ -160,6 +253,70 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   addBtnText: { color: colors.onBrandPrimary, fontWeight: "700", fontSize: font.base },
+  referCard: {
+    backgroundColor: colors.brandTertiary,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+  },
+  referHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  referTitle: { fontSize: font.lg, fontWeight: "800", color: colors.onSurface },
+  referSub: { fontSize: font.base, color: colors.onSurfaceSecondary, marginTop: spacing.xs },
+  codeRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.md },
+  codeBox: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderStyle: "dashed",
+  },
+  codeText: { fontSize: font.xl, fontWeight: "800", letterSpacing: 3, color: colors.brand },
+  shareBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    backgroundColor: colors.brandPrimary,
+    paddingHorizontal: spacing.lg,
+    height: 48,
+    borderRadius: radius.md,
+  },
+  shareText: { color: colors.onBrandPrimary, fontWeight: "700", fontSize: font.base },
+  referStats: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    marginTop: spacing.md,
+  },
+  statItem: { flex: 1, alignItems: "center" },
+  statDivider: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: colors.border },
+  statValue: { fontSize: font.xl, fontWeight: "800", color: colors.onSurface },
+  statLabel: { fontSize: font.sm, color: colors.onSurfaceTertiary, marginTop: 2 },
+  redeemWrap: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.md },
+  redeemInput: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    height: 48,
+    paddingHorizontal: spacing.lg,
+    fontSize: font.base,
+    color: colors.onSurface,
+  },
+  redeemBtn: {
+    backgroundColor: colors.onSurface,
+    paddingHorizontal: spacing.lg,
+    height: 48,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  redeemBtnText: { color: colors.onSurfaceInverse, fontWeight: "700", fontSize: font.base },
+  redeemMsg: { marginTop: spacing.sm, color: colors.brandPrimary, fontWeight: "600", fontSize: font.base },
   menu: {
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.lg,

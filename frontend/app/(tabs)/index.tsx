@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { apiFetch } from "@/src/api/client";
 import CountryPicker, { Country } from "@/src/components/CountryPicker";
+import { useAuth } from "@/src/context/AuthContext";
 import { colors, spacing, radius, font, shadow } from "@/src/theme/theme";
 
 const KEYS = [
@@ -32,6 +33,7 @@ const KEYS = [
 export default function DialerScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { user } = useAuth();
   const [countries, setCountries] = useState<Country[]>([]);
   const [country, setCountry] = useState<Country | null>(null);
   const [number, setNumber] = useState("");
@@ -80,6 +82,13 @@ export default function DialerScreen() {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Dialer</Text>
       </View>
+
+      {user && !user.first_call_used && (
+        <View style={styles.freeBanner} testID="first-call-free-banner">
+          <Ionicons name="gift" size={16} color={colors.brandPrimary} />
+          <Text style={styles.freeBannerText}>Your first call is free 🎉</Text>
+        </View>
+      )}
 
       {/* Country selector + number display */}
       <View style={styles.displayArea}>
@@ -166,6 +175,17 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.surface },
   header: { paddingHorizontal: spacing.xl, marginBottom: spacing.sm },
   headerTitle: { fontSize: font.xxl, fontWeight: "800", color: colors.onSurface },
+  freeBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    backgroundColor: colors.brandTertiary,
+    marginHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+  },
+  freeBannerText: { color: colors.brandPrimary, fontWeight: "700", fontSize: font.base },
   displayArea: { alignItems: "center", paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
   countryChip: {
     flexDirection: "row",
